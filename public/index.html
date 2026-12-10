@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASSLA – Validation des menus</title>
+<style>
+:root{--bg:#f2f5f4;--surface:#fff;--ink:#17262b;--muted:#5d6f74;--line:#d9e1e0;--accent:#0f6b5c;--accent-ink:#fff;--warn:#9a5b00;--warn-bg:#fff3dc;--bad:#a8231b;--bad-bg:#fde8e6;--ok-bg:#e3f3ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1719;--surface:#172225;--ink:#e6eeed;--muted:#9bb0b3;--line:#2a3a3e;--accent:#3fb9a2;--accent-ink:#06201b;--warn:#f0b659;--warn-bg:#3a2d12;--bad:#ff8f86;--bad-bg:#3d1c19;--ok-bg:#12302b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font-size:22px;font-weight:650}
+header p{margin:4px 0 0;color:var(--muted)}
+main{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:16px 24px 110px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--ok-bg)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--ok-bg);border-radius:8px;padding:8px 12px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td input,td select{padding:5px 7px}
+tr.off td{opacity:.45}
+tr.flag td:first-child{box-shadow:inset 3px 0 var(--warn)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin:2px 3px 0 0}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.cat-title{margin:18px 0 6px;font-size:14px;font-weight:650}
+.list{margin:0;padding-left:20px}
+.list li{margin:4px 0}
+.msg{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg)}
+.empty{color:var(--muted);padding:30px 10px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 24px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:480px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.small{font-size:12px;color:var(--muted)}
+.mode{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}
+.mode label{display:flex;gap:6px;align-items:center;color:var(--ink);margin:0}
+.mode input{width:auto}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+[hidden]{display:none!important}
+.chip{display:inline-block;background:var(--ok-bg);border-radius:6px;padding:3px 8px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mphoto{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+td button{padding:2px 8px;font-size:12px;margin:3px 3px 0 0}
+textarea{resize:vertical}
+#login{max-width:380px;margin:70px auto}
+</style>
+</head>
+<body>
+
+<section id="login" class="panel" hidden>
+  <h2>Connexion administrateur</h2>
+  <p class="small">Utilisez votre compte admin WASSLA.</p>
+  <label for="email">E-mail</label><input id="email" type="email" autocomplete="username">
+  <label for="pwd">Mot de passe</label><input id="pwd" type="password" autocomplete="current-password">
+  <div class="row"><button class="primary" id="loginBtn">Se connecter</button></div>
+  <div id="loginMsg"></div>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div>
+    <h1>Validation des menus WASSLA</h1>
+    <p>Remplissez le restaurant, ajoutez les photos du menu, relisez ce que l’IA a extrait, puis validez l’envoi en base.</p>
+  </div>
+  <button id="logout">Se déconnecter</button>
+</header>
+
+<main>
+  <aside>
+    <section class="panel">
+      <h2>1. Restaurant</h2>
+      <div id="restForm"></div>
+    </section>
+    <section class="panel" style="margin-top:14px">
+      <h2>2. Menu à lire</h2>
+      <label for="srcText" style="margin-top:0">Collez un lien (site de menu, PDF, image) ou le texte du menu</label>
+      <textarea id="srcText" rows="3" placeholder="https://… ou texte copié-collé"></textarea>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choisir des fichiers" style="margin-top:10px">Glissez les fichiers ici<br>ou cliquez pour les choisir<br><span class="small">Photos, QR code, PDF, Excel (.xlsx), CSV – 10 max.<br>Vous pouvez aussi coller une capture avec Ctrl+V.</span></div>
+      <input type="file" id="files" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.csv,.txt" multiple hidden>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:10px 0 0"><input type="checkbox" id="wantPhotos" style="width:auto" checked> Extraire aussi les photos des plats <span class="small">(plus lent)</span></label>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="row">
+        <button class="primary" id="analyze" disabled>Lire le menu</button>
+        <button id="loadjson">Charger un JSON</button>
+        <input type="file" id="jsonfile" accept=".json,application/json" hidden>
+      </div>
+      <div id="status"></div>
+    </section>
+  </aside>
+  <section class="panel" id="result">
+    <div class="empty">Aucune analyse pour l’instant.<br>Remplissez le restaurant, ajoutez le menu (photo, QR code, lien, Excel, PDF ou texte) puis cliquez sur « Lire le menu ».</div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div id="summary" class="small"></div>
+  <div class="row" style="margin:0">
+    <button id="export">Exporter le JSON</button>
+    <button class="primary" id="validate">3. Valider et enregistrer en base</button>
+  </div>
+</div>
+</div>
+
+<input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="restPhotoPick" accept="image/jpeg,image/png,image/webp" hidden>
+<dialog id="dlg">
+  <h2 style="margin-top:0;font-size:17px" id="dlgTitle">Enregistrer en base de données ?</h2>
+  <div id="dlgText"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button id="dlgNo">Annuler</button>
+    <button class="primary" id="dlgYes">Oui, enregistrer</button>
+  </div>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DAYS = { saturday: "Samedi", sunday: "Dimanche", monday: "Lundi", tuesday: "Mardi", wednesday: "Mercredi", thursday: "Jeudi", friday: "Vendredi" };
+const normTxt = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+const SMALL = new Set(["de", "du", "des", "la", "le", "les", "et", "au", "aux", "a", "à"]);
+// « CHAKHCHOUKHA DE BISKRA » -> « Chakhchoukha de Biskra »
+const pretty = (s) => String(s).trim().toLowerCase().split(/\s+/).map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+
+let token = null, cats = [], picked = [], data = null, tab = "meals", usePhotos = true, uploadN = 0, pickIndex = null;
+const form = { mode: "new", photo: null, restaurantId: "", name: "", city: "", address: "", phones: "", owner: { firstName: "", familyName: "", email: "", password: "", phone: "" } };
+try { token = sessionStorage.getItem("wassla_token"); } catch {}
+const catName = (id) => cats.find((c) => c.id === id)?.name ?? null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "/api/auth/login") { showLogin("Session expirée : reconnectez-vous."); throw new Error("Session expirée"); }
+  if (!res.ok) { const e = new Error(j.message || `Erreur HTTP ${res.status}`); e.details = j.details; throw e; }
+  return j;
+}
+function status(html, kind = "ok") { $("#status").innerHTML = html ? `<div class="msg ${kind}">${html}</div>` : ""; }
+
+// ---------- Connexion
+function showLogin(msg) {
+  token = null; try { sessionStorage.removeItem("wassla_token"); } catch {}
+  $("#app").hidden = true; $("#login").hidden = false;
+  $("#loginMsg").innerHTML = msg ? `<div class="msg err">${esc(msg)}</div>` : "";
+}
+async function enter() {
+  try { cats = (await api("/api/categories")).categories; $("#login").hidden = true; $("#app").hidden = false; renderForm(); }
+  catch (e) { if (e.message !== "Session expirée") showLogin(e.message); }
+}
+$("#loginBtn").onclick = async () => {
+  try {
+    const j = await api("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: $("#email").value, password: $("#pwd").value }) });
+    token = j.token; try { sessionStorage.setItem("wassla_token", token); } catch {}
+    $("#pwd").value = ""; await enter();
+  } catch (e) { $("#loginMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+$("#pwd").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loginBtn").click(); });
+$("#logout").onclick = () => showLogin("");
+if (token) enter(); else showLogin("");
+
+// ---------- Zone « Restaurant »
+function restPhotoBlock() {
+  const img = form.photo ? `<img class="mphoto" style="width:160px;height:110px;margin:4px 0" src="${form.photo}" alt="Photo du restaurant">` : `<div class="small" style="margin:4px 0">Aucune photo. Ajoutez la photo ou la façade du restaurant.</div>`;
+  return `<label>Photo du restaurant</label>${img}<button type="button" data-rphoto="change">${form.photo ? "Changer" : "Ajouter"}</button>${form.photo ? ' <button type="button" data-rphoto="remove">Retirer</button>' : ""}`;
+}
+function renderForm() {
+  const o = form.owner;
+  const f = (k, l, type = "text") => `<label>${l}</label><input data-f="${k}" type="${type}" value="${esc(form[k])}">`;
+  const w = (k, l, type = "text") => `<label>${l}</label><input data-o="${k}" type="${type}" value="${esc(o[k])}" ${type === "password" ? 'autocomplete="new-password"' : ""}>`;
+  $("#restForm").innerHTML = `<div class="mode" role="radiogroup" aria-label="Destination">
+      <label><input type="radio" name="mode" data-mode="new" ${form.mode === "new" ? "checked" : ""}> Nouveau restaurant</label>
+      <label><input type="radio" name="mode" data-mode="existing" ${form.mode === "existing" ? "checked" : ""}> Restaurant déjà dans WASSLA</label></div>` +
+    (form.mode === "existing"
+      ? f("restaurantId", "Numéro du restaurant dans WASSLA", "number") + `<p class="small">Seuls les plats sont ajoutés. Les informations du restaurant ne changent pas.</p>`
+      : f("name", "Nom du restaurant") + f("city", "Ville (30 caractères max.)") + f("address", "Adresse") + f("phones", "Téléphones (ex. 0550 12 34 56 ; plusieurs : séparés par une virgule)") + restPhotoBlock() +
+        `<div class="cat-title">Compte du propriétaire</div>` + w("firstName", "Prénom") + w("familyName", "Nom") + w("email", "E-mail de connexion", "email") + w("password", "Mot de passe (8 caractères min.)", "password") + w("phone", "Téléphone du propriétaire (facultatif)"));
+}
+$("#restForm").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rphoto]"); if (!b) return;
+  if (b.dataset.rphoto === "change") $("#restPhotoPick").click();
+  else { form.photo = null; renderForm(); }
+});
+$("#restPhotoPick").onchange = async () => {
+  const f = $("#restPhotoPick").files[0]; $("#restPhotoPick").value = "";
+  if (!f) return;
+  try { form.photo = await fileToDataUrl(f, 1000); renderForm(); }
+  catch (e) { status(esc(e.message), "err"); }
+};
+$("#restForm").addEventListener("change", (e) => { if (e.target.dataset.mode) { form.mode = e.target.dataset.mode; renderForm(); } });
+$("#restForm").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.f) form[t.dataset.f] = t.value;
+  else if (t.dataset.o) form.owner[t.dataset.o] = t.value;
+});
+
+// ---------- Sources du menu (fichiers, QR code, lien, texte collé)
+const drop = $("#drop"), fileInput = $("#files");
+const OK_EXT = /\.(jpe?g|png|webp|pdf|xlsx|csv|txt)$/i, IMG_EXT = /\.(jpe?g|png|webp)$/i;
+drop.onclick = () => fileInput.click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); setFiles([...e.dataTransfer.files]); };
+fileInput.onchange = () => { setFiles([...fileInput.files]); fileInput.value = ""; };
+$("#srcText").addEventListener("input", updateAnalyze);
+// Ctrl+V : coller une capture d'écran ou une image copiée
+document.addEventListener("paste", (e) => {
+  const imgs = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+  if (imgs.length) { e.preventDefault(); setFiles(imgs.map((f, i) => new File([f], `capture-${Date.now()}-${i}.${f.type.split("/")[1].replace("jpeg", "jpg")}`, { type: f.type }))); }
+});
+function updateAnalyze() { $("#analyze").disabled = !(picked.length || $("#srcText").value.trim()); }
+function setFiles(list) {
+  const good = list.filter((f) => OK_EXT.test(f.name)), bad = list.filter((f) => /\.xls$/i.test(f.name));
+  picked = [...picked, ...good].slice(0, 10);
+  $("#thumbs").innerHTML = picked.map((f) => IMG_EXT.test(f.name) ? `<img alt="${esc(f.name)}" title="${esc(f.name)}" src="${URL.createObjectURL(f)}">` : `<span class="chip" title="${esc(f.name)}">${esc(f.name)}</span>`).join("");
+  updateAnalyze();
+  status(bad.length ? "Le format .xls n’est pas pris en charge : enregistrez le fichier en .xlsx dans Excel." : good.length < list.length ? "Certains fichiers ont été ignorés (formats acceptés : photos, PDF, .xlsx, CSV)." : "", "err");
+}
+function sourcesHtml(r) {
+  const L = { image: "Photo", pdf: "PDF", tableur: "Tableur", texte: "Texte collé", lien: "Page web", "lien-pdf": "PDF en ligne", "lien-image": "Image en ligne", qr: "QR code" };
+  const read = (r.meta?.sources ?? []).map((x) => `<li>${L[x.type] ?? x.type} : ${esc(x.name ?? x.url ?? (x.chars ? x.chars + " caractères" : ""))}${x.type === "qr" ? " → " + esc(x.url) : ""}</li>`).join("");
+  const bad = (r.meta?.source_errors ?? []).map((x) => `<li>${esc(x)}</li>`).join("");
+  return (read ? `<p class="small" style="margin:8px 0 0">Sources lues :</p><ul class="list small">${read}</ul>` : "") + (bad ? `<p class="small" style="margin:8px 0 0"><b>Non lues :</b></p><ul class="list small">${bad}</ul>` : "");
+}
+$("#analyze").onclick = async () => {
+  const fd = new FormData(); picked.forEach((f) => fd.append("files", f)); fd.append("text", $("#srcText").value); fd.append("photos", $("#wantPhotos").checked ? "1" : "0");
+  $("#analyze").disabled = true;
+  status(`<span class="spin"></span>Lecture en cours… cela peut durer une minute.`);
+  try {
+    const r = (await api("/api/analyze", { method: "POST", body: fd })).result;
+    load(r);
+    status("Lecture terminée. Relisez les plats, les catégories et les photos avant de valider." + sourcesHtml(r));
+  } catch (e) { status(`La lecture a échoué : ${esc(e.message)}${(e.details ?? []).length ? "<ul class='list'>" + e.details.map((d) => `<li>${esc(d)}</li>`).join("") + "</ul>" : ""}`, "err"); }
+  finally { updateAnalyze(); }
+};
+$("#loadjson").onclick = () => $("#jsonfile").click();
+$("#jsonfile").onchange = async () => {
+  const f = $("#jsonfile").files[0]; if (!f) return;
+  try { load(JSON.parse(await f.text())); status("JSON chargé. Relisez avant de valider."); } catch { status("Ce fichier n’est pas un JSON valide.", "err"); }
+  $("#jsonfile").value = "";
+};
+
+function load(raw) {
+  data = raw;
+  data.photos ??= {};
+  const r = data.restaurant ?? {};
+  // Préremplit la zone Restaurant avec ce que l'IA a lu, sans écraser ce que vous avez déjà saisi.
+  if (!form.name && r.name) form.name = r.name;
+  if (!form.city && r.city) form.city = r.city;
+  if (!form.address && r.address) form.address = r.address;
+  if (!form.phones && (r.phones ?? []).length) form.phones = r.phones.join(", ");
+  if (!form.photo && r.photo_id && data.photos[r.photo_id]) form.photo = data.photos[r.photo_id];
+  renderForm();
+  data.schedules ??= {};
+  data.meals = (data.meals ?? []).map((m) => {
+    const meal = { ...m, variants: m.variants ?? [], supplements: m.supplements ?? [], include: m.duplicate_of == null, ingredientsText: (m.ingredients ?? []).join(", "), new_category: null };
+    // Les sections du menu sont les catégories : on réutilise la catégorie WASSLA du même nom, sinon on en crée une.
+    const label = m.section || null;
+    if (label) {
+      const ex = cats.find((c) => normTxt(c.name) === normTxt(label));
+      if (ex) meal.category_id = ex.id; else { meal.category_id = null; meal.new_category = pretty(label); }
+    }
+    return meal;
+  });
+  data.promotions ??= []; data.formulas ??= [];
+  tab = "meals"; render();
+}
+
+// ---------- Rendu
+const countIncluded = () => data.meals.filter((m) => m.include).length;
+const alertsCount = () => ["validation_warnings", "uncertain_information", "questions_for_admin", "missing_information"].reduce((n, k) => n + (data[k]?.length || 0), 0);
+const groupKey = (m) => (catName(m.category_id) ? "c:" + m.category_id : m.new_category ? "n:" + normTxt(m.new_category) : "x");
+function render() {
+  if (!data) return;
+  const tabs = [["meals", `Plats (${data.meals.length})`], ["schedules", "Horaires"], ["extras", "Promotions et formules"], ["alerts", `Points à vérifier (${alertsCount()})`]];
+  $("#result").innerHTML =
+    `<div class="stats">
+      <div class="stat"><b>${data.meals.length}</b><span>plats détectés</span></div>
+      <div class="stat"><b>${new Set(data.meals.map(groupKey)).size}</b><span>catégories</span></div>
+      <div class="stat"><b>${new Set(data.meals.filter((m) => !m.category_id && m.new_category).map((m) => normTxt(m.new_category))).size}</b><span>à créer dans WASSLA</span></div>
+      <div class="stat"><b>${alertsCount()}</b><span>points à vérifier</span></div>
+    </div>
+    <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${l}</button>`).join("")}</div>
+    <div id="pane"></div>`;
+  pane(); bar();
+}
+const catOptions = `${""}`;
+function pane() {
+  const el = $("#pane");
+  if (tab === "schedules") {
+    const keys = Object.keys(data.schedules);
+    el.innerHTML = (keys.length ? `<div class="grid2">${keys.map((k) => {
+      const d = data.schedules[k] ?? {};
+      return `<div><label>${esc(DAYS[k.toLowerCase()] ?? k)}${d.closed && !(d.ranges ?? []).length ? " (indiqué fermé)" : ""}</label><input data-s="${esc(k)}" placeholder="ex. 11:00-23:00, 18:00-23:30" value="${esc((d.ranges ?? []).join(", "))}"></div>`;
+    }).join("")}</div>` : `<div class="empty">Aucun horaire détecté.</div>`) +
+      `<p class="small">Un jour laissé vide garde l’horaire par défaut de WASSLA (08:00-17:00). WASSLA ne gère pas les jours fermés.</p>`;
+  } else if (tab === "meals") {
+    if (!data.meals.length) { el.innerHTML = `<div class="empty">Aucun plat détecté.</div>`; return; }
+    const groups = new Map();
+    data.meals.forEach((m, i) => { const k = groupKey(m); if (!groups.has(k)) groups.set(k, { cn: catName(m.category_id), nc: m.new_category, idx: [] }); groups.get(k).idx.push(i); });
+    const opts = cats.map((k) => `<option value="${k.id}">${esc(k.name)}</option>`).join("");
+    el.innerHTML = photoToggle() + [...groups.values()].map((g) => {
+      const list = g.idx.join(",");
+      const head = g.cn ? `<div class="cat-title">${esc(g.cn)} <span class="small">(${g.idx.length}) – catégorie existante</span></div>`
+        : g.nc ? `<div class="cat-title">Nouvelle catégorie <input data-newcat="${list}" value="${esc(g.nc)}" style="width:260px;margin:0 8px" aria-label="Nom de la nouvelle catégorie"><span class="badge warn">sera créée dans WASSLA</span>
+            <select data-bulk="${list}" style="width:auto" aria-label="Choisir une catégorie existante"><option value="">ou choisir une catégorie existante…</option>${opts}</select> <span class="small">(${g.idx.length})</span></div>`
+        : `<div class="cat-title">(sans catégorie) <select data-bulk="${list}" style="width:auto;margin-left:8px"><option value="">Choisir une catégorie…</option>${opts}</select></div>`;
+      return head + `<div class="tablewrap"><table><thead><tr><th style="width:52px">Envoyer</th><th style="width:130px">Photo</th><th>Nom</th><th style="width:90px">Prix (DA)</th><th style="width:190px">Catégorie</th><th>Ingrédients</th><th>Tailles et suppléments</th></tr></thead><tbody>${g.idx.map((i) => mealRow(data.meals[i], i)).join("")}</tbody></table></div>`;
+    }).join("");
+  } else if (tab === "extras") {
+    const blk = (title, key) => `<div class="cat-title">${title}</div>` + (data[key].length ? `<ul class="list">${data[key].map((p) =>
+      `<li><b>${esc(p.title ?? p.name)}</b>${p.price != null ? " – " + esc(p.price) + " DA" : ""}${p.details ? "<br><span class='small'>" + esc(p.details) + "</span>" : ""}</li>`).join("")}</ul>` : `<div class="small">Aucune.</div>`);
+    el.innerHTML = blk("Promotions", "promotions") + blk("Formules", "formulas") + `<p class="small">Affichés pour information : WASSLA n’a pas de table pour les promotions ni les formules, ils ne sont pas enregistrés.</p>`;
+  } else {
+    const L = (title, arr, fn) => arr?.length ? `<div class="cat-title">${title}</div><ul class="list">${arr.map(fn).join("")}</ul>` : "";
+    el.innerHTML = (L("Questions pour vous", data.questions_for_admin, (q) => `<li>${esc(q)}</li>`) +
+      L("Notes de service lues sur le menu (non enregistrées en base)", data.service_notes, (q) => `<li>${esc(q)}</li>`) +
+      L("Informations manquantes", data.missing_information, (q) => `<li>${esc(q)}</li>`) +
+      L("Lectures incertaines", data.uncertain_information, (u) => `<li><b>${esc(u.field)}</b> : ${esc(u.reason)} <span class="small">(confiance ${Math.round((u.confidence ?? 0) * 100)} %)</span></li>`) +
+      L("Avertissements de validation", data.validation_warnings, (q) => `<li>${esc(q)}</li>`)) || `<div class="empty">Rien à signaler.</div>`;
+  }
+}
+function photoCell(m, i) {
+  const src = m.photo_id && data.photos?.[m.photo_id];
+  if (!src) return `<button data-photo="${i}:change">Ajouter</button>`;
+  return `<img class="mphoto" src="${src}" alt="Photo de ${esc(m.name)}"><div class="small">${m.photo_scope === "section" ? "photo de la section" : "photo du plat"}</div>
+    <button data-photo="${i}:change">Changer</button><button data-photo="${i}:remove">Retirer</button><button data-photo="${i}:section">Pour toute la section</button>`;
+}
+const photoToggle = () => Object.keys(data.photos ?? {}).length ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0 0 6px"><input type="checkbox" id="usePhotos" style="width:auto" ${usePhotos ? "checked" : ""}> Enregistrer les photos extraites du menu avec les plats</label><p class="small" style="margin:0 0 4px">Les photos sont recadrées automatiquement : vérifiez-les, changez-les ou retirez-les si besoin.</p>` : "";
+function mealRow(m, i) {
+  const b = [];
+  if (m.duplicate_of != null) b.push(`<span class="badge warn">Doublon probable</span>`);
+  if (m.confidence < 0.8) b.push(`<span class="badge warn">Lecture peu fiable</span>`);
+  if (m.price == null && !m.variants.length) b.push(`<span class="badge bad">Prix manquant</span>`);
+  if (!m.category_id && !m.new_category) b.push(`<span class="badge bad">Catégorie à choisir</span>`);
+  const extra = [...m.variants.map((v) => `${v.label} ${v.price ?? "?"} DA`), ...m.supplements.map((s) => `+ ${s.name} ${s.price ?? "?"} DA`)].join(" · ");
+  const first = m.new_category ? `(nouvelle) ${esc(m.new_category)}` : "— choisir —";
+  return `<tr class="${m.include ? "" : "off"} ${m.duplicate_of != null || m.confidence < 0.8 ? "flag" : ""}">
+    <td><input type="checkbox" style="width:auto" data-m="${i}:include" ${m.include ? "checked" : ""} aria-label="Envoyer ce plat"></td>
+    <td>${photoCell(m, i)}</td>
+    <td><input data-m="${i}:name" value="${esc(m.name)}">${b.join("")}</td>
+    <td><input type="number" min="0" step="1" data-m="${i}:price" value="${esc(m.price)}"></td>
+    <td><select data-m="${i}:category_id"><option value="">${first}</option>${cats.map((c) => `<option value="${c.id}" ${c.id === m.category_id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></td>
+    <td><input data-m="${i}:ingredientsText" value="${esc(m.ingredientsText)}"></td>
+    <td class="small">${esc(extra)}</td></tr>`;
+}
+function bar() {
+  $("#bar").hidden = false;
+  $("#summary").textContent = `${countIncluded()} plat(s) sélectionné(s) sur ${data.meals.length}. Rien n’est enregistré tant que vous ne validez pas.`;
+}
+
+// ---------- Modifications
+$("#result").addEventListener("click", (e) => {
+  const ph = e.target.closest("[data-photo]");
+  if (ph) {
+    const [i, act] = ph.dataset.photo.split(":"), m = data.meals[+i];
+    if (act === "change") { pickIndex = +i; $("#photoPick").click(); }
+    else if (act === "remove") { m.photo_id = null; m.photo_scope = undefined; render(); }
+    else if (act === "section") { const k = groupKey(m); data.meals.forEach((x) => { if (groupKey(x) === k) { x.photo_id = m.photo_id; x.photo_scope = "section"; } }); render(); }
+    return;
+  }
+  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; render(); }
+});
+$("#photoPick").onchange = async () => {
+  const f = $("#photoPick").files[0]; $("#photoPick").value = "";
+  if (!f || pickIndex === null) return;
+  try { const id = "u" + ++uploadN; data.photos[id] = await fileToDataUrl(f, 700); const m = data.meals[pickIndex]; m.photo_id = id; m.photo_scope = "dish"; render(); }
+  catch (e) { status(esc(e.message), "err"); }
+};
+function fileToDataUrl(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.82)); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Image illisible")); };
+    img.src = u;
+  });
+}
+$("#result").addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "usePhotos") { usePhotos = t.checked; return; }
+  if (t.dataset.newcat !== undefined) { render(); return; }
+  if (t.dataset.bulk !== undefined) {
+    const id = t.value ? Number(t.value) : null;
+    if (id) { t.dataset.bulk.split(",").forEach((i) => { const m = data.meals[+i]; m.category_id = id; m.new_category = null; }); render(); }
+  } else if (t.dataset.m?.endsWith(":category_id")) {
+    const m = data.meals[+t.dataset.m.split(":")[0]];
+    if (t.value) { m.category_id = Number(t.value); m.new_category = null; }
+    render();
+  }
+});
+$("#result").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.newcat !== undefined) { const v = t.value.trim(); t.dataset.newcat.split(",").forEach((i) => { data.meals[+i].new_category = v || null; }); }
+  else if (t.dataset.s) data.schedules[t.dataset.s] = { ...data.schedules[t.dataset.s], ranges: t.value.split(",").map((s) => s.trim()).filter(Boolean) };
+  else if (t.dataset.m) {
+    const [i, k] = t.dataset.m.split(":"); const m = data.meals[+i];
+    if (k === "include") { m.include = t.checked; t.closest("tr").classList.toggle("off", !t.checked); bar(); }
+    else if (k === "price") m.price = t.value === "" ? null : Number(t.value);
+    else if (k === "ingredientsText") { m.ingredientsText = t.value; m.ingredients = t.value.split(",").map((s) => s.trim()).filter(Boolean); }
+    else if (k === "name") m.name = t.value;
+  }
+});
+
+// ---------- Validation et enregistrement
+// Un seul numéro écrit avec des virgules ou des espaces (13 chiffres max. au total) reste un seul numéro ; sinon la virgule sépare les numéros.
+function parsePhones(str) {
+  const v = String(str ?? "").trim();
+  if (!v) return [];
+  const digits = v.replace(/\D/g, "");
+  if (digits.length && digits.length <= 13 && !/[;\n]/.test(v)) return [v];
+  return v.split(/[;\n,]/).map((x) => x.trim()).filter(Boolean);
+}
+function payload() {
+  const p = {
+    mode: form.mode, expand_variants: true,
+    restaurant: { name: form.name.trim() || null, city: form.city.trim() || null, address: form.address.trim() || null, phones: parsePhones(form.phones), photo_id: form.photo ? "restaurant" : null },
+    schedules: Object.fromEntries(Object.entries(data.schedules).map(([k, v]) => [k, { ranges: v.ranges ?? [] }])),
+    meals: data.meals.filter((m) => m.include).map((m) => ({ name: m.name, price: m.price, category_id: m.category_id, new_category: m.category_id ? null : m.new_category, ingredients: m.ingredients ?? [], variants: m.variants, photo_id: usePhotos ? m.photo_id ?? null : null })),
+    photos: {},
+  };
+  for (const m of p.meals) { if (m.photo_id && data.photos[m.photo_id]) p.photos[m.photo_id] = data.photos[m.photo_id]; else m.photo_id = null; }
+  if (form.photo) p.photos.restaurant = form.photo;
+  if (form.mode === "existing") p.restaurantId = Number(form.restaurantId);
+  else p.owner = { ...form.owner, phone: form.owner.phone || null };
+  return p;
+}
+function newCategoryNames() {
+  const seen = new Map();
+  data.meals.filter((m) => m.include && !m.category_id && m.new_category).forEach((m) => { const k = normTxt(m.new_category); if (!seen.has(k) && !cats.some((c) => normTxt(c.name) === k)) seen.set(k, m.new_category); });
+  return [...seen.values()];
+}
+function problems() {
+  const p = [];
+  if (!countIncluded()) p.push("Aucun plat sélectionné.");
+  data.meals.filter((m) => m.include).forEach((m) => {
+    if (!m.category_id && !m.new_category) p.push(`« ${m.name} » : choisissez une catégorie.`);
+    if (m.price == null && !m.variants.length) p.push(`« ${m.name} » : indiquez un prix ou décochez le plat.`);
+  });
+  if (form.mode === "existing") { if (!Number(form.restaurantId)) p.push("Zone Restaurant : indiquez le numéro du restaurant."); }
+  else {
+    if (!form.name.trim()) p.push("Zone Restaurant : nom manquant.");
+    if (!form.city.trim()) p.push("Zone Restaurant : ville manquante.");
+    if (!form.address.trim()) p.push("Zone Restaurant : adresse manquante.");
+    if (!form.phones.trim() && !form.owner.phone.trim()) p.push("Zone Restaurant : indiquez au moins un téléphone.");
+    const o = form.owner;
+    if (!o.firstName.trim() || !o.familyName.trim() || !o.email.trim() || o.password.length < 8) p.push("Zone Restaurant : compte propriétaire incomplet (prénom, nom, e-mail, mot de passe de 8 caractères).");
+  }
+  return p;
+}
+const dlgYes = $("#dlgYes");
+$("#export").onclick = () => {
+  const { owner, photos, ...safe } = payload();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" }));
+  a.download = "menu-valide.json"; a.click();
+};
+$("#validate").onclick = () => {
+  const pb = problems();
+  if (pb.length) {
+    $("#dlgTitle").textContent = "À corriger avant l’enregistrement";
+    $("#dlgText").innerHTML = `<ul class="list">${pb.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    dlgYes.hidden = true; $("#dlgNo").textContent = "Fermer";
+  } else {
+    const p = payload(), nc = newCategoryNames(), np = Object.keys(p.photos).length;
+    $("#dlgTitle").textContent = "Enregistrer en base de données ?";
+    $("#dlgText").innerHTML = (p.mode === "existing"
+      ? `<p>${p.meals.length} plat(s) seront ajoutés au restaurant n°${esc(p.restaurantId)}.</p>`
+      : `<p>Le restaurant « ${esc(p.restaurant.name)} » sera créé avec son compte propriétaire (${esc(p.owner.email)}), ses horaires, ses téléphones et ${p.meals.length} plat(s).</p>`) +
+      (np - (p.photos.restaurant ? 1 : 0) > 0 ? `<p>${np - (p.photos.restaurant ? 1 : 0)} photo(s) seront enregistrées avec les plats.</p>` : "") +
+      (p.photos.restaurant ? `<p>La photo du restaurant sera enregistrée.</p>` : "") +
+      (nc.length ? `<p>Catégories créées dans WASSLA : <b>${nc.map(esc).join(", ")}</b>. Elles seront visibles dans la liste des catégories.</p>` : "") +
+      `<p class="small">Cette action écrit dans la base de données.</p>`;
+    dlgYes.hidden = false; $("#dlgNo").textContent = "Annuler";
+  }
+  $("#dlg").showModal();
+};
+$("#dlgNo").onclick = () => $("#dlg").close();
+dlgYes.onclick = async () => {
+  $("#dlg").close(); $("#validate").disabled = true;
+  status(`<span class="spin"></span>Enregistrement en cours…`);
+  try {
+    const j = await api("/api/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload()) });
+    try { cats = (await api("/api/categories")).categories; } catch {}
+    status(`${esc(j.message)}${j.note ? "<br>" + esc(j.note) : ""}${(j.warnings ?? []).length ? "<ul class='list'>" + j.warnings.map((w) => `<li>${esc(w)}</li>`).join("") + "</ul>" : ""}`);
+  } catch (e) {
+    status(`L’enregistrement a échoué : ${esc(e.message)}${(e.details ?? []).length ? "<ul class='list'>" + e.details.map((d) => `<li>${esc(d)}</li>`).join("") + "</ul>" : ""}Rien n’a été écrit en base. Corrigez puis recommencez.`, "err");
+  } finally { $("#validate").disabled = false; }
+};
+</script>
+</body>
+</html>
